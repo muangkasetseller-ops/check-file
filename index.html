@@ -31,6 +31,30 @@ button:hover,.btn:hover{background:var(--soft)}
 .dragging .dz{border-color:#3b82f6;background:light-dark(#e8f0ff,#16233d)}
 .dz.over{border-style:solid;border-color:#3b82f6;background:light-dark(#d6e4ff,#1c2f52)}
 .dz.busy{opacity:.6;pointer-events:none}
+.seg{display:flex;background:var(--soft);border-radius:10px;padding:3px;gap:3px}
+.seg button{border:0;background:none;min-height:38px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--paper);box-shadow:0 1px 3px #0002}
+.cpanel{border-radius:10px;padding:16px clamp(10px,3vw,24px) 24px}
+.crow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.crow label,.crow .lbl{font-weight:700;width:70px}
+.crow select{flex:1 1 260px;height:42px;font:inherit;font-size:16px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.files{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.fchip{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border-radius:999px;padding:4px 4px 4px 12px;font-size:14px}
+.fchip .x{min-height:28px;width:28px;padding:0;justify-content:center;border-radius:50%;border:0;background:var(--paper)}
+.muted{color:var(--mute);font-size:14px;align-self:center}
+.warn{background:light-dark(#fff4d6,#3a2f10);color:light-dark(#7a5300,#ffd479);padding:8px 12px;border-radius:8px;font-size:14px;margin-bottom:10px}
+.verdict{font-size:22px;font-weight:700;padding:14px 16px;border-radius:10px;margin:6px 0 4px}
+.verdict small{display:block;font-size:14px;font-weight:400;margin-top:2px}
+.v-ok{background:var(--okbg);color:var(--ok)}.v-bad{background:var(--badbg);color:var(--bad)}
+h3.sub{font-size:17px;margin:18px 0 6px}
+.hint{font-size:14px;color:var(--mute);margin:0 0 8px}
+.ctbl th,.ctbl td{border:1px dashed var(--line);padding:6px}
+.ctbl td.num{text-align:right;white-space:nowrap}
+.ctbl tr.ok td{background:var(--okbg)}.ctbl tr.bad td{background:var(--badbg)}
+.ctbl tr.bad td.num{color:var(--bad);font-weight:700}
+.ctbl select{width:100%;min-height:40px;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
+.via{font-size:12.5px;color:var(--mute);font-weight:400}
+.tg{display:flex;gap:6px;align-items:center;font-size:14px;cursor:pointer;white-space:nowrap}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
 .tab{flex:none;border-radius:10px 10px 0 0;border-bottom:0;padding:0 14px;min-height:44px;font-weight:600;background:var(--soft)}
 .tab[aria-selected=true]{background:var(--paper);box-shadow:0 -2px 0 var(--pc) inset}
@@ -97,7 +121,7 @@ tr.ok td{background:var(--okbg)}tr.bad td:not(.in){background:var(--badbg)}
 .toast.on{opacity:1}
 .drop{position:fixed;inset:0;background:#0007;color:#fff;display:none;place-items:center;font-size:24px;font-weight:700;z-index:30}
 .drop.on{display:grid}
-@media(max-width:600px){.htbl thead{display:none}.htbl tr.hrow{display:grid;grid-template-columns:1fr auto;padding:8px 0;border-bottom:1px solid var(--soft)}.htbl tr.hrow td{border:0;padding:2px 6px}.detail>td{display:block}.dtbl{font-size:12.5px}.tab.hist{margin-left:0}table{font-size:13px}td.c.code{font-size:11.5px;padding:2px 3px}td.in{width:54px}td.in input{height:40px;font-size:16px}.unit{font-size:11.5px;white-space:normal}.sheet{padding-top:16px}.ship{margin:12px 0}}
+@media(max-width:600px){.seg{width:100%}.seg button{flex:1}.ctbl{font-size:13px}.ctbl.stack thead{display:none}.ctbl.stack tr{display:grid;padding:6px 0;border-bottom:1px solid var(--line)}.ctbl.stack td{border:0;text-align:left!important;padding:2px 6px}.htbl thead{display:none}.htbl tr.hrow{display:grid;grid-template-columns:1fr auto;padding:8px 0;border-bottom:1px solid var(--soft)}.htbl tr.hrow td{border:0;padding:2px 6px}.detail>td{display:block}.dtbl{font-size:12.5px}.tab.hist{margin-left:0}table{font-size:13px}td.c.code{font-size:11.5px;padding:2px 3px}td.in{width:54px}td.in input{height:40px;font-size:16px}.unit{font-size:11.5px;white-space:normal}.sheet{padding-top:16px}.ship{margin:12px 0}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
 </head>
@@ -105,7 +129,9 @@ tr.ok td{background:var(--okbg)}tr.bad td:not(.in){background:var(--badbg)}
 <div class="wrap">
   <div class="app">
     <h1>เช็คสินค้า</h1>
+    <div class="seg" role="group" aria-label="หน้า"><button type="button" data-pg="check" aria-pressed="true">เช็คของ</button><button type="button" data-pg="cmp" aria-pressed="false">เทียบบิลกับใบเตรียม</button></div>
   </div>
+  <section id="pgCheck">
   <label class="dz" id="dz" for="file">
     <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-6"/><path d="m9 14 3-3 3 3"/></svg>
     <span><b>ลากไฟล์ใบจัด (PDF) มาวางที่นี่</b><small>หรือกดเพื่อเลือกไฟล์ · วางทีละหลายไฟล์ได้ ระบบแยกแพลตฟอร์มให้เอง</small></span>
@@ -117,7 +143,22 @@ tr.ok td{background:var(--okbg)}tr.bad td:not(.in){background:var(--badbg)}
     <div class="dates" id="dates"></div>
     <div id="view"></div>
   </div>
-  <div class="foot">นับของจริงแล้วกรอกจำนวนหีบและชิ้น (ไม่มีให้กรอก 0) · Enter = ช่องถัดไป · ลากไฟล์ PDF มาวางที่หน้านี้ได้ · ค่าที่กำลังกรอกจำค้างไว้ในเครื่อง แต่จะเข้าประวัติเมื่อกด “บันทึกผลการเช็ค” · แยกแพลตฟอร์มตามรหัสบนหัวใบ (SOTT, SOLZ, SOSP, SOPA, SOPB)</div>
+  <div class="foot">นับของจริงแล้วกรอกจำนวนหีบและชิ้น (ไม่มีให้กรอก 0) · Enter = ช่องถัดไป · ค่าที่กำลังกรอกจำค้างไว้ในเครื่อง แต่จะเข้าประวัติเมื่อกด “บันทึกผลการเช็ค” · แยกแพลตฟอร์มตามรหัสบนหัวใบ (SOTT, SOLZ, SOSP, SOPA, SOPB)</div>
+  </section>
+  <section id="pgCmp" hidden>
+  <label class="dz" id="dz2" for="file2">
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-6"/><path d="m9 14 3-3 3 3"/></svg>
+    <span><b>ลากใบเตรียมและบิล (PDF) มาวางพร้อมกันได้</b><small>ระบบแยกให้เองว่าไฟล์ไหนเป็นใบเตรียม ไฟล์ไหนเป็นบิล · บิลหลาย LOT รวมยอดให้</small></span>
+    <input type="file" id="file2" accept="application/pdf,.pdf" multiple hidden>
+  </label>
+  <div class="panel cpanel">
+    <div class="crow"><label for="cmpSel">ใบเตรียม</label><select id="cmpSel"></select></div>
+    <div class="crow"><span class="lbl">บิล</span><div id="cmpFiles" class="files"></div><button type="button" id="cmpClear">ล้างบิล</button></div>
+    <div id="cmpWarn"></div>
+    <div id="cmpOut"></div>
+  </div>
+  <div class="foot">เทียบจำนวนชิ้นรวม: ใบเตรียม = หีบ × จำนวนต่อลัง + ชิ้น เทียบกับ Qty ในบิล · จับคู่สินค้าจากชื่อ ถ้าจับคู่ไม่ได้ เลือกเองครั้งเดียว ระบบจำไว้ · รองรับบิล/ใบปะหน้า TikTok Shop</div>
+  </section>
 </div>
 <div class="toast" id="toast" role="status"></div>
 <div class="drop" id="drop">ปล่อยไฟล์เพื่อนำเข้า</div>
@@ -160,6 +201,43 @@ function parseSheet(pages){
   if(!meta)throw new Error("ไม่พบหัวใบ (วันที่/รหัสแพลตฟอร์ม)");
   if(!items.length)throw new Error("ไม่พบรายการสินค้า");
   return {id:meta.code+"|"+meta.date+" "+meta.time,code:meta.code,sub:meta.sub,date:meta.date,time:meta.time,orders,ship,items};
+}
+function isBill(pages){return pages.some(its=>its.some(i=>/Merchant Title|Qty Total/.test(i.s)))}
+function parseBill(pages){
+  const out={pages:pages.length,labels:0,orders:[],items:[],warn:[]};
+  pages.forEach((raw,pi)=>{
+    const its=raw.filter(i=>i.s&&i.s.trim()).map(i=>({...i,s:i.s.replace(/\u0000/g,"")}));
+    const top=its.find(i=>/Merchant Title/.test(i.s));
+    if(!top)return;
+    out.labels++;
+    const stop=its.filter(i=>i.y<top.y&&(/^Store Name/.test(i.s)||/^Total:/.test(i.s)||/^Qty Total/.test(i.s))).sort((a,b)=>b.y-a.y)[0];
+    const qtyHdr=its.find(i=>i.s.trim()==="Qty"&&Math.abs(i.y-top.y)<3);
+    const qx=qtyHdr?qtyHdr.x-25:235;
+    const big=Math.max(...its.filter(i=>i.y<top.y).map(i=>i.h||0));
+    const vis=its.filter(i=>i.y<top.y-1&&i.y>(stop?stop.y+1:0)&&(i.h||0)>=big*0.75);
+    const rows=[];
+    vis.forEach(i=>{let r=rows.find(r=>Math.abs(r.y-i.y)<=2);if(!r){r={y:i.y,a:[]};rows.push(r)}r.a.push(i)});
+    rows.sort((a,b)=>b.y-a.y);
+    const items=[];
+    for(const r of rows){
+      r.a.sort((a,b)=>a.x-b.x);
+      const idx=r.a.find(i=>i.x<top.x-8&&/^\d+$/.test(i.s.trim()));
+      const q=r.a.find(i=>i.x>=qx&&/^\d+$/.test(i.s.trim()));
+      const t=r.a.filter(i=>i!==idx&&i!==q).map(i=>i.s).join(" ").replace(/\s+/g," ").trim();
+      if(idx)items.push({t,q:q?+q.s.trim():null});
+      else if(items.length){const L=items[items.length-1];if(t)L.t=(L.t+" "+t).trim();if(q&&L.q==null)L.q=+q.s.trim()}
+    }
+    const qt=its.find(i=>/^Qty Total/.test(i.s));
+    let qtv=null;if(qt){const m=qt.s.match(/(\d+)/);if(m)qtv=+m[1];else{const v=its.find(i=>Math.abs(i.y-qt.y)<2&&i.x>qt.x&&/^\d+$/.test(i.s.trim()));if(v)qtv=+v.s.trim()}}
+    const oid=its.map(i=>i.s.match(/Order ID:\s*(\d+)/)).find(Boolean);
+    if(oid)out.orders.push(oid[1]);
+    const sum=items.reduce((a,b)=>a+(b.q||0),0);
+    if(!items.length||items.some(i=>i.q==null))out.warn.push("หน้า "+(pi+1)+": อ่านรายการไม่ครบ");
+    else if(qtv!=null&&qtv!==sum)out.warn.push("หน้า "+(pi+1)+": Qty Total "+qtv+" แต่รวมรายการได้ "+sum);
+    items.forEach(i=>out.items.push({t:i.t,q:i.q||0,page:pi+1}));
+  });
+  if(!out.labels)throw new Error("ไม่พบใบปะหน้า/บิลที่อ่านได้");
+  return out;
 }
 const PLATS=[["SOTT","TikTok","#fe2c55"],["SOLZ","Lazada","#1a3cff"],["SOSP","Shopee","#ee4d2d"],["SOPA","เมืองเกษตร","#2e9e44"],["SOPB","เมืองเกษตร 2","#0f8f86"]];
 const KEY="check-sheet-v3",DKEY="check-data-v3";
@@ -235,6 +313,7 @@ function renderDates(){
   return sheets[cur];
 }
 function render(){
+  if(ui.page==="cmp"){renderCmp();return}
   renderTabs();
   $("note").textContent=loadNote;$("note").hidden=!loadNote;
   if(ui.view==="history"){$("dates").style.display="none";renderHistory();return}
@@ -378,39 +457,134 @@ function pdfLib(){
   if(!pdfReady)pdfReady=(async()=>{const B="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";await loadScript(B+"pdf.min.js");await loadScript(B+"pdf.worker.min.js");return window.pdfjsLib})();
   return pdfReady;
 }
+async function readPdf(lib,f){
+  const doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
+  const pages=[];
+  for(let i=1;i<=doc.numPages;i++){const c=await (await doc.getPage(i)).getTextContent();pages.push(c.items.map(it=>({x:it.transform[4],y:it.transform[5],s:it.str,h:Math.abs(it.transform[3])})))}
+  return pages;
+}
+const zones=()=>[$("dz"),$("dz2")];
 async function importFiles(files){
   const all=[...files];files=all.filter(f=>/pdf$/i.test(f.name)||f.type==="application/pdf");
   if(!files.length){if(all.length)toast("รองรับเฉพาะไฟล์ PDF");return}
-  toast("กำลังอ่าน "+files.length+" ไฟล์…");$("dz").classList.add("busy");
-  try{await importInner(files)}finally{$("dz").classList.remove("busy")}
+  toast("กำลังอ่าน "+files.length+" ไฟล์…");zones().forEach(z=>z.classList.add("busy"));
+  try{await importInner(files)}finally{zones().forEach(z=>z.classList.remove("busy"))}
 }
 async function importInner(files){
   let lib;try{lib=await pdfLib()}catch(e){pdfReady=null;toast(e.message);return}
-  const done=[],fail=[];let last=null;
+  const done=[],fail=[];let last=null,gotBill=false;
   for(const f of files){
     try{
-      const doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
-      const pages=[];
-      for(let i=1;i<=doc.numPages;i++){const c=await (await doc.getPage(i)).getTextContent();pages.push(c.items.map(it=>({x:it.transform[4],y:it.transform[5],s:it.str})))}
+      const pages=await readPdf(lib,f);
+      if(isBill(pages)){
+        const b=parseBill(pages);b.name=f.name;b.key=f.name+"|"+f.size;
+        cmp.bills=cmp.bills.filter(x=>x.key!==b.key);cmp.bills.push(b);gotBill=true;
+        done.push("บิล "+f.name+" ("+b.labels+" ใบ)");continue;
+      }
       const s=parseSheet(pages);s.id=sid(s);
       if(sheets[s.id]){delete ui.ans[s.id];delete ui.who[s.id]}
       await putSheet(s);sheets[s.id]=s;
-      done.push(platOf(s.code)[1]+" "+fmtDate(s.date));last=s;
+      done.push("ใบเตรียม "+platOf(s.code)[1]+" "+fmtDate(s.date));last=s;
     }catch(e){fail.push(f.name+": "+(e.message||e.code||"อ่านไม่ได้"))}
   }
-  if(last){ui.view="check";ui.plat=last.code;ui.sel[last.code]=last.id;saveUi()}
-  $("view").innerHTML="";render();
+  if(gotBill||ui.page==="cmp"){ui.page="cmp";if(last)ui.cmpSheet=last.id}
+  else if(last){ui.view="check";ui.plat=last.code;ui.sel[last.code]=last.id}
+  saveUi();
+  $("view").innerHTML="";showPage();
   toast((done.length?"นำเข้า "+done.join(", "):"")+(fail.length?(done.length?" · ":"")+"ไม่สำเร็จ "+fail.join(", "):""));
 }
 $("file").addEventListener("change",e=>{importFiles(e.target.files);e.target.value=""});
+$("file2").addEventListener("change",e=>{importFiles(e.target.files);e.target.value=""});
 let dc=0;
-const endDrag=()=>{dc=0;document.body.classList.remove("dragging");$("drop").classList.remove("on");$("dz").classList.remove("over")};
+const curZone=()=>ui.page==="cmp"?$("dz2"):$("dz");
+const endDrag=()=>{dc=0;document.body.classList.remove("dragging");$("drop").classList.remove("on");zones().forEach(z=>z.classList.remove("over"))};
 const isFiles=e=>e.dataTransfer&&[...e.dataTransfer.types].includes("Files");
 addEventListener("dragenter",e=>{if(!isFiles(e))return;dc++;document.body.classList.add("dragging")});
 addEventListener("dragleave",()=>{if(--dc<=0)endDrag()});
-addEventListener("dragover",e=>{if(!isFiles(e))return;e.preventDefault();e.dataTransfer.dropEffect="copy";const inDz=$("dz").contains(e.target);$("dz").classList.toggle("over",inDz);$("drop").classList.toggle("on",!inDz&&$("dz").getBoundingClientRect().bottom<0)});
+addEventListener("dragover",e=>{if(!isFiles(e))return;e.preventDefault();e.dataTransfer.dropEffect="copy";const z=curZone(),inDz=z.contains(e.target);z.classList.toggle("over",inDz);$("drop").classList.toggle("on",!inDz&&z.getBoundingClientRect().bottom<0)});
 addEventListener("drop",e=>{if(!isFiles(e))return;e.preventDefault();endDrag();importFiles(e.dataTransfer.files)});
-render();
+
+/* ---------- compare page: ใบเตรียม vs บิล ---------- */
+const cmp={bills:[],onlyBad:false};
+ui.map=ui.map||{};
+const nrm=s=>String(s||"").toLowerCase().replace(/[\sัิ-ฺ็-๎]/g,"");
+const noPar=s=>String(s||"").replace(/\([^)]*\)/g," ");
+const packOf=u=>{const m=String(u||"").match(/x\s*(\d+)/i);return m?+m[1]:1};
+function itemKey(r){const pre=(r[0].match(/^[A-Z]+/)||[""])[0];const body=r[1].replace(/^\S+\s*/,"");return{pre,body,full:r[1]}}
+function matchTitle(t,items){
+  const saved=ui.map[nrm(t)];
+  if(saved==="-")return{i:-1,how:"skip"};
+  if(saved==="?")return{i:-1,how:"none"};
+  if(saved!=null){const i=items.findIndex(r=>r[0]===saved);if(i>=0)return{i,how:"map"}}
+  const m=t.match(/^([A-Z]{2,6})\s+(.*)$/);const pre=m?m[1]:"",body=m?m[2]:t;
+  const keys=items.map(itemKey);
+  const pick=f=>{const c=keys.map((k,i)=>f(k)?i:-1).filter(i=>i>=0);return c.length===1?c[0]:-1};
+  const samePre=k=>!pre||k.pre===pre||k.pre.startsWith(pre)||pre.startsWith(k.pre);
+  let i=pick(k=>samePre(k)&&(nrm(k.body)===nrm(body)||nrm(k.full)===nrm(t)));if(i>=0)return{i,how:"auto"};
+  i=pick(k=>samePre(k)&&nrm(noPar(k.body))===nrm(noPar(body)));if(i>=0)return{i,how:"near"};
+  i=pick(k=>nrm(k.body)===nrm(body)||nrm(k.full).endsWith(nrm(body)));if(i>=0)return{i,how:"near"};
+  return{i:-1,how:"none"};
+}
+function compute(s){
+  const res=s.items.map(r=>({r,n:packOf(r[2]),want:r[3]*packOf(r[2])+r[4],got:0,from:[]}));
+  const un={};
+  cmp.bills.forEach(b=>b.items.forEach(it=>{
+    const m=matchTitle(it.t,s.items);
+    if(m.i>=0){const x=res[m.i];x.got+=it.q;if(!x.from.some(f=>f.t===it.t))x.from.push({t:it.t,how:m.how})}
+    else if(m.how!=="skip"){const k=nrm(it.t);(un[k]=un[k]||{t:it.t,q:0,files:new Set()}).q+=it.q;un[k].files.add(b.name)}
+  }));
+  res.forEach(x=>x.st=x.got===x.want?"ok":(x.got===0?"miss":"bad"));
+  return{res,un:Object.values(un)};
+}
+function renderCmp(){
+  const list=Object.values(sheets).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+  if(!list.some(s=>s.id===ui.cmpSheet))ui.cmpSheet=list[0]?list[0].id:null;
+  const s=sheets[ui.cmpSheet];
+  $("cmpSel").innerHTML=list.length?list.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===ui.cmpSheet?' selected':'')+'>'+esc(platOf(x.code)[1]+" · "+fmtDate(x.date)+" "+x.time.slice(0,5)+(x.orders?" · "+x.orders+" orders":""))+'</option>').join(""):'<option value="">ยังไม่มีใบเตรียม ลากไฟล์มาวาง</option>';
+  $("cmpFiles").innerHTML=cmp.bills.map((b,i)=>'<span class="fchip"><b>'+esc(b.name)+'</b> '+esc(b.labels)+' ใบ · '+esc(b.items.reduce((a,c)=>a+c.q,0))+' ชิ้น<button type="button" class="x" data-rm="'+i+'" aria-label="เอาไฟล์ออก">×</button></span>').join("")||'<span class="muted">ยังไม่มีไฟล์บิล</span>';
+  const warns=cmp.bills.flatMap(b=>b.warn.map(w=>b.name+" "+w));
+  $("cmpWarn").innerHTML=warns.length?'<div class="warn">อ่านบางหน้าได้ไม่ครบ ควรตรวจด้วยตา: '+warns.map(esc).join(" · ")+'</div>':'';
+  const out=$("cmpOut");
+  if(!s||!cmp.bills.length){out.innerHTML='<div class="empty"><b>'+(!s?'ยังไม่มีใบเตรียม':'ยังไม่มีบิล')+'</b>ลากใบเตรียม (ใบจัดสินค้า) และบิล/ใบปะหน้า (PDF) มาวางในกล่องด้านบน วางพร้อมกันได้ ระบบแยกให้เองว่าไฟล์ไหนเป็นอะไร บิลหลาย LOT จะรวมยอดให้</div>';return}
+  const {res,un}=compute(s);
+  const ok=res.filter(x=>x.st==="ok").length,bad=res.filter(x=>x.st==="bad").length,miss=res.filter(x=>x.st==="miss").length;
+  const W=res.reduce((a,x)=>a+x.want,0),G=res.reduce((a,x)=>a+x.got,0)+un.reduce((a,u)=>a+u.q,0);
+  const allOk=!bad&&!miss&&!un.length;
+  const rows=(cmp.onlyBad?res.filter(x=>x.st!=="ok"):res);
+  out.innerHTML=
+   '<div class="verdict '+(allOk?'v-ok':'v-bad')+'">'+(allOk?'✓ บิลกับใบเตรียมตรงกันทุกรายการ':'✗ ไม่ตรง '+(bad+miss+un.length)+' รายการ')+'<small>ใบเตรียมรวม '+W+' ชิ้น · บิลรวม '+G+' ชิ้น · บิล '+cmp.bills.reduce((a,b)=>a+b.labels,0)+' ใบ</small></div>'+
+   '<div class="bar"><span class="pill p-ok">ตรง '+ok+'</span><span class="pill p-bad">จำนวนไม่ตรง '+bad+'</span><span class="pill p-left">ไม่มีในบิล '+miss+'</span>'+(un.length?'<span class="pill p-bad">ในบิลแต่ไม่อยู่ในใบเตรียม '+un.length+'</span>':'')+'<span class="sp"></span><label class="tg"><input type="checkbox" id="onlyBad"'+(cmp.onlyBad?' checked':'')+'> แสดงเฉพาะที่ไม่ตรง</label></div>'+
+   (un.length?'<h3 class="sub">มีในบิล แต่จับคู่กับใบเตรียมไม่ได้</h3><p class="hint">เลือกว่าเป็นสินค้าตัวไหนในใบเตรียม ระบบจะจำไว้ใช้ครั้งต่อไป</p><table class="ctbl stack"><thead><tr><th>ชื่อในบิล</th><th>จำนวน</th><th>จับคู่กับ</th></tr></thead><tbody>'+
+     un.map(u=>'<tr class="bad"><td>'+esc(u.t)+'</td><td class="num">'+esc(u.q)+'</td><td><select data-map="'+esc(u.t)+'"><option value="">— เลือกสินค้า —</option>'+s.items.map(r=>'<option value="'+esc(r[0])+'">'+esc(r[0]+" "+r[1])+'</option>').join("")+'<option value="-">ไม่ใช่สินค้าในใบนี้ (ข้าม)</option></select></td></tr>').join("")+'</tbody></table>':'')+
+   '<h3 class="sub">เทียบรายสินค้า</h3><table class="ctbl stack"><thead><tr><th>รหัส</th><th>ชื่อสินค้า</th><th>ใบเตรียม</th><th>บิล</th><th>ต่าง</th><th>ผล</th></tr></thead><tbody>'+
+   rows.map(x=>{const r=x.r,d=x.got-x.want;
+     const near=x.from.filter(f=>f.how!=="auto");
+     return '<tr class="'+(x.st==="ok"?"ok":x.st==="bad"?"bad":"miss")+'"><td class="c">'+esc(r[0])+'</td><td>'+esc(r[1])+(near.length?'<div class="via">จับคู่จากบิล: '+near.map(f=>esc(f.t)+' <button type="button" class="link" data-unmap="'+esc(f.t)+'">เปลี่ยน</button>').join(", ")+'</div>':'')+'</td>'+
+      '<td class="num">'+esc(r[3])+' หีบ '+esc(r[4])+' ชิ้น<div class="via">'+esc(r[2])+' = '+esc(x.want)+' ชิ้น</div></td><td class="num">'+esc(x.got)+' ชิ้น</td><td class="num">'+(d===0?'0':(d>0?'+':'')+d)+'</td>'+
+      '<td>'+(x.st==="ok"?'<span class="pill p-ok">ตรง</span>':x.st==="bad"?'<span class="pill p-bad">ไม่ตรง</span>':'<span class="pill p-left">ไม่มีในบิล</span>')+'</td></tr>'}).join("")+
+   '</tbody></table>'+
+   (miss?'<p class="hint">“ไม่มีในบิล” อาจเป็นเพราะยังไม่ได้ใส่บิล LOT อื่นหรือขนส่งอื่น (เช่น BEST) ลากเพิ่มได้ ยอดจะรวมให้</p>':'');
+}
+function showPage(){
+  const c=ui.page==="cmp";
+  $("pgCheck").hidden=c;$("pgCmp").hidden=!c;
+  document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.pg===(c?"cmp":"check"))));
+  if(c)renderCmp();else render();
+}
+document.querySelector(".seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;ui.page=b.dataset.pg;saveUi();showPage()});
+$("cmpSel").addEventListener("change",e=>{ui.cmpSheet=e.target.value;saveUi();renderCmp()});
+$("cmpClear").addEventListener("click",()=>{cmp.bills=[];renderCmp()});
+$("pgCmp").addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.rm!=null){cmp.bills.splice(+t.dataset.rm,1);renderCmp()}
+  if(t.dataset.unmap!=null){ui.map[nrm(t.dataset.unmap)]="?";saveUi();renderCmp();toast("ย้ายไปรายการที่ต้องจับคู่เองแล้ว")}
+});
+$("pgCmp").addEventListener("change",e=>{
+  if(e.target.id==="onlyBad"){cmp.onlyBad=e.target.checked;renderCmp();return}
+  const m=e.target.dataset.map;if(m==null||!e.target.value)return;
+  ui.map[nrm(m)]=e.target.value;saveUi();renderCmp();
+});
+showPage();
 initDb();
 }
 </script>
