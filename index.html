@@ -34,6 +34,10 @@ button:hover,.btn:hover{background:var(--soft)}
 .seg{display:flex;background:var(--soft);border-radius:10px;padding:3px;gap:3px}
 .seg button{border:0;background:none;min-height:38px;font-weight:600}
 .seg button[aria-pressed=true]{background:var(--paper);box-shadow:0 1px 3px #0002}
+.ph{font-size:20px;margin:0}
+.ftbl th,.ftbl td{border:0;border-bottom:1px solid var(--soft);padding:8px 6px;text-align:left}
+.ftbl td.num{text-align:right}
+.ftbl input[type=checkbox]{width:20px;height:20px}
 .cpanel{border-radius:10px;padding:16px clamp(10px,3vw,24px) 24px}
 .crow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .crow label,.crow .lbl{font-weight:700;width:70px}
@@ -121,7 +125,7 @@ tr.ok td{background:var(--okbg)}tr.bad td:not(.in){background:var(--badbg)}
 .toast.on{opacity:1}
 .drop{position:fixed;inset:0;background:#0007;color:#fff;display:none;place-items:center;font-size:24px;font-weight:700;z-index:30}
 .drop.on{display:grid}
-@media(max-width:600px){.seg{width:100%}.seg button{flex:1}.ctbl{font-size:13px}.ctbl.stack thead{display:none}.ctbl.stack tr{display:grid;padding:6px 0;border-bottom:1px solid var(--line)}.ctbl.stack td{border:0;text-align:left!important;padding:2px 6px}.htbl thead{display:none}.htbl tr.hrow{display:grid;grid-template-columns:1fr auto;padding:8px 0;border-bottom:1px solid var(--soft)}.htbl tr.hrow td{border:0;padding:2px 6px}.detail>td{display:block}.dtbl{font-size:12.5px}.tab.hist{margin-left:0}table{font-size:13px}td.c.code{font-size:11.5px;padding:2px 3px}td.in{width:54px}td.in input{height:40px;font-size:16px}.unit{font-size:11.5px;white-space:normal}.sheet{padding-top:16px}.ship{margin:12px 0}}
+@media(max-width:600px){.seg{flex-wrap:wrap}.ftbl.stack thead{display:none}.ftbl.stack tr{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;padding:8px 0;border-bottom:1px solid var(--soft)}.ftbl.stack td{border:0;padding:0}.seg{width:100%}.seg button{flex:1}.ctbl{font-size:13px}.ctbl.stack thead{display:none}.ctbl.stack tr{display:grid;padding:6px 0;border-bottom:1px solid var(--line)}.ctbl.stack td{border:0;text-align:left!important;padding:2px 6px}.htbl thead{display:none}.htbl tr.hrow{display:grid;grid-template-columns:1fr auto;padding:8px 0;border-bottom:1px solid var(--soft)}.htbl tr.hrow td{border:0;padding:2px 6px}.detail>td{display:block}.dtbl{font-size:12.5px}.tab.hist{margin-left:0}table{font-size:13px}td.c.code{font-size:11.5px;padding:2px 3px}td.in{width:54px}td.in input{height:40px;font-size:16px}.unit{font-size:11.5px;white-space:normal}.sheet{padding-top:16px}.ship{margin:12px 0}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
 </head>
@@ -129,7 +133,7 @@ tr.ok td{background:var(--okbg)}tr.bad td:not(.in){background:var(--badbg)}
 <div class="wrap">
   <div class="app">
     <h1>เช็คสินค้า</h1>
-    <div class="seg" role="group" aria-label="หน้า"><button type="button" data-pg="check" aria-pressed="true">เช็คของ</button><button type="button" data-pg="cmp" aria-pressed="false">เทียบบิลกับใบเตรียม</button></div>
+    <div class="seg" role="group" aria-label="หน้า"><button type="button" data-pg="check" aria-pressed="true">เช็คของ</button><button type="button" data-pg="cmp" aria-pressed="false">เทียบบิลกับใบเตรียม</button><button type="button" data-pg="files" aria-pressed="false">ไฟล์ที่นำเข้า</button></div>
   </div>
   <section id="pgCheck">
   <label class="dz" id="dz" for="file">
@@ -144,6 +148,13 @@ tr.ok td{background:var(--okbg)}tr.bad td:not(.in){background:var(--badbg)}
     <div id="view"></div>
   </div>
   <div class="foot">นับของจริงแล้วกรอกจำนวนหีบและชิ้น (ไม่มีให้กรอก 0) · Enter = ช่องถัดไป · ค่าที่กำลังกรอกจำค้างไว้ในเครื่อง แต่จะเข้าประวัติเมื่อกด “บันทึกผลการเช็ค” · แยกแพลตฟอร์มตามรหัสบนหัวใบ (SOTT, SOLZ, SOSP, SOPA, SOPB)</div>
+  </section>
+  <section id="pgFiles" hidden>
+  <div class="panel cpanel">
+    <div class="crow"><h2 class="ph">ไฟล์ที่นำเข้า</h2><span class="muted" id="fileCount"></span><span class="sp" style="flex:1"></span><button type="button" id="btnDelSel" disabled>ลบที่เลือก</button></div>
+    <p class="hint">ลบใบจัดที่ไม่ใช้แล้ว ติ๊กหลายใบแล้วลบพร้อมกันได้ · ประวัติการเช็คของใบที่ลบยังเก็บไว้ · บิลในหน้าเทียบไม่ได้เก็บถาวร กด × ที่ชื่อไฟล์หรือ “ล้างบิล” เพื่อเอาออก</p>
+    <div id="fileList"></div>
+  </div>
   </section>
   <section id="pgCmp" hidden>
   <label class="dz" id="dz2" for="file2">
@@ -314,6 +325,7 @@ function renderDates(){
 }
 function render(){
   if(ui.page==="cmp"){renderCmp();return}
+  if(ui.page==="files"){renderFiles();return}
   renderTabs();
   $("note").textContent=loadNote;$("note").hidden=!loadNote;
   if(ui.view==="history"){$("dates").style.display="none";renderHistory();return}
@@ -566,12 +578,41 @@ function renderCmp(){
    (miss?'<p class="hint">“ไม่มีในบิล” อาจเป็นเพราะยังไม่ได้ใส่บิล LOT อื่นหรือขนส่งอื่น (เช่น BEST) ลากเพิ่มได้ ยอดจะรวมให้</p>':'');
 }
 function showPage(){
-  const c=ui.page==="cmp";
-  $("pgCheck").hidden=c;$("pgCmp").hidden=!c;
-  document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.pg===(c?"cmp":"check"))));
-  if(c)renderCmp();else render();
+  const pg=ui.page==="cmp"||ui.page==="files"?ui.page:"check";
+  $("pgCheck").hidden=pg!=="check";$("pgCmp").hidden=pg!=="cmp";$("pgFiles").hidden=pg!=="files";
+  document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.pg===pg)));
+  if(pg==="cmp")renderCmp();else if(pg==="files")renderFiles();else render();
+}
+/* ---------- files page ---------- */
+const fsel=new Set();
+function renderFiles(){
+  const list=Object.values(sheets).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+  for(const id of [...fsel])if(!sheets[id])fsel.delete(id);
+  $("fileCount").textContent=list.length?"ทั้งหมด "+list.length+" ใบ":"";
+  $("btnDelSel").disabled=!fsel.size;$("btnDelSel").textContent=fsel.size?"ลบที่เลือก ("+fsel.size+")":"ลบที่เลือก";
+  if(!list.length){$("fileList").innerHTML='<div class="empty"><b>ยังไม่มีไฟล์ที่นำเข้า</b>นำเข้าใบจัดได้จากหน้า “เช็คของ” หรือ “เทียบบิลกับใบเตรียม”</div>';return}
+  const all=list.every(s=>fsel.has(s.id));
+  $("fileList").innerHTML='<table class="ftbl stack"><thead><tr><th><input type="checkbox" id="fAll" aria-label="เลือกทั้งหมด"'+(all?' checked':'')+'></th><th>แพลตฟอร์ม</th><th>ใบจัดวันที่</th><th>Orders</th><th>รายการ</th><th>เช็คล่าสุด</th><th></th></tr></thead><tbody>'+
+   list.map(s=>{const p=platOf(s.code),lc=lastCheck(s.id);return '<tr><td><input type="checkbox" data-f="'+esc(s.id)+'" aria-label="เลือก"'+(fsel.has(s.id)?' checked':'')+'></td><td><span class="dot" style="--pc:'+p[2]+';display:inline-block"></span> '+esc(p[1])+'</td><td>'+esc(fmtDate(s.date))+' '+esc(s.time.slice(0,5))+'</td><td class="num">'+esc(s.orders||"–")+'</td><td class="num">'+esc(s.items.length)+'</td><td>'+(lc?esc(fmtStamp(lc.savedAt))+' · '+esc(lc.who):'<span class="muted">ยังไม่ได้เช็ค</span>')+'</td><td><button type="button" data-del="'+esc(s.id)+'">ลบ</button></td></tr>'}).join("")+'</tbody></table>';
+}
+async function removeSheets(ids){
+  let n=0;
+  for(const id of ids){try{await delSheet(id);delete ui.ans[id];delete ui.who[id];if(sheets[id])delete sheets[id];fsel.delete(id);n++}catch(e){}}
+  for(const k in ui.sel)if(ids.includes(ui.sel[k]))delete ui.sel[k];
+  if(ids.includes(ui.cmpSheet))ui.cmpSheet=null;
+  saveUi();renderFiles();renderTabs();
+  toast(n===ids.length?"ลบ "+n+" ใบแล้ว (ประวัติการเช็คยังอยู่)":"ลบได้ "+n+" จาก "+ids.length+" ใบ");
 }
 document.querySelector(".seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;ui.page=b.dataset.pg;saveUi();showPage()});
+$("pgFiles").addEventListener("change",e=>{
+  if(e.target.id==="fAll"){Object.keys(sheets).forEach(id=>e.target.checked?fsel.add(id):fsel.delete(id));renderFiles();return}
+  const id=e.target.dataset.f;if(id==null)return;e.target.checked?fsel.add(id):fsel.delete(id);renderFiles();
+});
+$("pgFiles").addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.del)arm(t,"ยืนยันลบ",()=>removeSheets([t.dataset.del]));
+  if(t.id==="btnDelSel"&&fsel.size)arm(t,"กดอีกครั้งเพื่อลบ "+fsel.size+" ใบ",()=>removeSheets([...fsel]));
+});
 $("cmpSel").addEventListener("change",e=>{ui.cmpSheet=e.target.value;saveUi();renderCmp()});
 $("cmpClear").addEventListener("click",()=>{cmp.bills=[];renderCmp()});
 $("pgCmp").addEventListener("click",e=>{
