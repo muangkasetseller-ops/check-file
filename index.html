@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>เช็คสินค้า</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#16794a">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="เช็คสินค้า">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -31,6 +39,8 @@ button:hover,.btn:hover{background:var(--soft)}
 .dragging .dz{border-color:#3b82f6;background:light-dark(#e8f0ff,#16233d)}
 .dz.over{border-style:solid;border-color:#3b82f6;background:light-dark(#d6e4ff,#1c2f52)}
 .dz.busy{opacity:.6;pointer-events:none}
+.ioshelp{background:var(--paper);border:2px solid #16794a;border-radius:10px;padding:12px 14px;margin:0 0 12px;font-size:15px}
+.ioshelp>b:first-child{display:block;margin-bottom:4px}
 .seg{display:flex;background:var(--soft);border-radius:10px;padding:3px;gap:3px}
 .seg button{border:0;background:none;min-height:38px;font-weight:600}
 .seg button[aria-pressed=true]{background:var(--paper);box-shadow:0 1px 3px #0002}
@@ -134,7 +144,9 @@ tr.ok td{background:var(--okbg)}tr.bad td:not(.in){background:var(--badbg)}
   <div class="app">
     <h1>เช็คสินค้า</h1>
     <div class="seg" role="group" aria-label="หน้า"><button type="button" data-pg="check" aria-pressed="true">เช็คของ</button><button type="button" data-pg="cmp" aria-pressed="false">เทียบบิลกับใบเตรียม</button><button type="button" data-pg="files" aria-pressed="false">ไฟล์ที่นำเข้า</button></div>
+    <button type="button" class="primary" id="btnInstall" hidden>ติดตั้งลงมือถือ</button>
   </div>
+  <div class="ioshelp" id="iosHelp" hidden><b>ติดตั้งบน iPhone / iPad</b>เปิดหน้านี้ใน Safari → กดปุ่ม <b>แชร์</b> (สี่เหลี่ยมมีลูกศรชี้ขึ้น) → เลือก <b>“เพิ่มไปยังหน้าจอโฮม”</b> → กด <b>เพิ่ม</b></div>
   <section id="pgCheck">
   <label class="dz" id="dz" for="file">
     <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-6"/><path d="m9 14 3-3 3 3"/></svg>
@@ -625,6 +637,21 @@ $("pgCmp").addEventListener("change",e=>{
   const m=e.target.dataset.map;if(m==null||!e.target.value)return;
   ui.map[nrm(m)]=e.target.value;saveUi();renderCmp();
 });
+/* ---------- install as phone app (GitHub Pages build) ---------- */
+const PWA=!/claude/i.test(location.hostname)&&/^https?:$/.test(location.protocol)&&"serviceWorker" in navigator;
+if(PWA){
+  try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+  const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  let deferred=null;
+  addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;$("btnInstall").hidden=false});
+  addEventListener("appinstalled",()=>{$("btnInstall").hidden=true;toast("ติดตั้งแอปแล้ว เปิดได้จากหน้าจอโฮม")});
+  if(ios&&!standalone)$("btnInstall").hidden=false;
+  $("btnInstall").addEventListener("click",async()=>{
+    if(deferred){deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$("btnInstall").hidden=true;return}
+    $("iosHelp").hidden=!$("iosHelp").hidden;
+  });
+}
 showPage();
 initDb();
 }

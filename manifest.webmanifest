@@ -1,0 +1,17 @@
+{
+  "name": "เช็คสินค้า",
+  "short_name": "เช็คสินค้า",
+  "description": "เช็คของตามใบจัดสินค้า และเทียบบิลกับใบเตรียม",
+  "lang": "th",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#e9ebee",
+  "theme_color": "#16794a",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
