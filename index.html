@@ -24,6 +24,13 @@ button,.btn{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-ra
 button:hover,.btn:hover{background:var(--soft)}
 .primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}.primary:hover{background:var(--ink);opacity:.88}
 :focus-visible{outline:3px solid #3b82f6;outline-offset:1px}
+.dz{display:flex;align-items:center;gap:14px;padding:14px 18px;margin:0 0 12px;border:2px dashed var(--line);border-radius:12px;background:var(--paper);cursor:pointer;transition:background .15s,border-color .15s}
+.dz:hover{background:var(--soft)}
+.dz b{display:block;font-size:16px}.dz small{display:block;color:var(--mute);font-size:13px}
+.dz svg{flex:none;color:var(--mute)}
+.dragging .dz{border-color:#3b82f6;background:light-dark(#e8f0ff,#16233d)}
+.dz.over{border-style:solid;border-color:#3b82f6;background:light-dark(#d6e4ff,#1c2f52)}
+.dz.busy{opacity:.6;pointer-events:none}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
 .tab{flex:none;border-radius:10px 10px 0 0;border-bottom:0;padding:0 14px;min-height:44px;font-weight:600;background:var(--soft)}
 .tab[aria-selected=true]{background:var(--paper);box-shadow:0 -2px 0 var(--pc) inset}
@@ -98,9 +105,12 @@ tr.ok td{background:var(--okbg)}tr.bad td:not(.in){background:var(--badbg)}
 <div class="wrap">
   <div class="app">
     <h1>เช็คสินค้า</h1>
-    <label class="btn primary" for="file">นำเข้าใบจัด (PDF)</label>
-    <input type="file" id="file" accept="application/pdf,.pdf" multiple hidden>
   </div>
+  <label class="dz" id="dz" for="file">
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-6"/><path d="m9 14 3-3 3 3"/></svg>
+    <span><b>ลากไฟล์ใบจัด (PDF) มาวางที่นี่</b><small>หรือกดเพื่อเลือกไฟล์ · วางทีละหลายไฟล์ได้ ระบบแยกแพลตฟอร์มให้เอง</small></span>
+    <input type="file" id="file" accept="application/pdf,.pdf" multiple hidden>
+  </label>
   <div class="tabs" id="tabs" role="tablist"></div>
   <div class="panel">
     <div class="note" id="note" role="status" hidden></div>
@@ -110,7 +120,7 @@ tr.ok td{background:var(--okbg)}tr.bad td:not(.in){background:var(--badbg)}
   <div class="foot">นับของจริงแล้วกรอกจำนวนหีบและชิ้น (ไม่มีให้กรอก 0) · Enter = ช่องถัดไป · ลากไฟล์ PDF มาวางที่หน้านี้ได้ · ค่าที่กำลังกรอกจำค้างไว้ในเครื่อง แต่จะเข้าประวัติเมื่อกด “บันทึกผลการเช็ค” · แยกแพลตฟอร์มตามรหัสบนหัวใบ (SOTT, SOLZ, SOSP, SOPA, SOPB)</div>
 </div>
 <div class="toast" id="toast" role="status"></div>
-<div class="drop" id="drop">วางไฟล์ PDF ที่นี่</div>
+<div class="drop" id="drop">ปล่อยไฟล์เพื่อนำเข้า</div>
 <script>
 {
 const SAMPLE={"id": "SOTT|2026-12-02 14:10:58", "code": "SOTT", "sub": "SMRD", "date": "2026-12-02", "time": "14:10:58", "orders": "233", "ship": [["BEST Express", "4"], ["Flash Express T", "229"]], "items": [["AKAR0001", "อาคาร่า อีมาเมกติน 1 กิโลกรัม", "ลังx18", 1, 7], ["AKAR0005", "อาคาร่า กลูโฟซิเนต 4 ลิตร พรีเมี่ยมสีทอง (6 แกลลอน)", "ลังx6", 0, 3], ["CHAR0010", "ชาลีเฟรท ปุ๋ยเกล็ด 13-0-46 1 กิโลกรัม", "ลังx25", 0, 5], ["ESTM0039", "เอสทีม เซนติโน 1 ลิตร", "ลังx12", 1, 0], ["ESTM0063", "เอสทีม เฮอร์สตาร์ จี 1 กิโลกรัม", "ลังx20", 1, 4], ["EXTA0007", "เอ็กซตร้า แคลโบ 1 ลิตร", "ลังx12", 0, 2], ["EXTA0012", "เอ็กซตร้า เทอราซิงค์ 1 ลิตร", "ลังx12", 0, 4], ["EXTA0014", "เอ็กซตร้า ไทอะมีทอกแซม 1 กิโลกรัม", "ลังx25", 1, 8], ["EXTA0016", "เอ็กซตร้า บูโพรเฟซิน 1 กิโลกรัม", "ลังx25", 0, 1], ["EXTA0022", "เอ็กซตร้า แลมบ์ดา 1 ลิตร", "ลังx12", 2, 1], ["EXTA0038", "เอ็กซตร้า เอ็กซเมกติน 1 ลิตร น้ำข้น", "ลังx12", 0, 1], ["EXTA0082", "เอ็กซตร้า เจนทรี่ 1 ลิตร", "ลังx12", 0, 2], ["JET00018", "เจ็ท ฟูแรนโน่ 1 กิโลกรัม", "ลังx18", 0, 6], ["JET00027", "เจ็ท โพรพาโมคาร์บ + เมทาแลกซิล 1 กิโลกรัม", "ลังx15", 2, 12], ["NANC0002", "แนนซี่ ปุ๋ยเกล็ด 0-0-60 1 กิโลกรัม", "กระสอบx40", 0, 16], ["NANC0006", "แนนซี่ ปุ๋ยเกล็ด 15-30-15 1 กิโลกรัม", "กระสอบx40", 0, 2], ["NANC0007", "แนนซี่ ปุ๋ยเกล็ด 20-20-20 1 กิโลกรัม", "กระสอบx40", 0, 23], ["NANC0009", "แนนซี่ ปุ๋ยเกล็ด 25-5-5 1 กิโลกรัม", "กระสอบx40", 0, 3], ["NANC0014", "แนนซี่ ปุ๋ยเกล็ด 6-32-32 1 กิโลกรัม", "กระสอบx40", 0, 1], ["SHOR0020", "ช่องาม ปุ๋ยเม็ด เร่งต้น 1 กิโลกรัม สีเขียว", "ลังx48", 0, 2], ["SPKG0005", "SPKG ฟิโพรนิล 1 ลิตร", "ลังx12", 0, 5], ["SPKG0007", "SPKG ลิบโลทริน 1 ลิตร", "ลังx12", 1, 0], ["SPKG0012", "SPKG อะพิดอท เนื้อสีฟ้า 1 กิโลกรัม", "ลังx18", 3, 14], ["SPKG0014", "SPKG ไคเซอร์ 1 กิโลกรัม", "ลังx18", 0, 11], ["SPKG0017", "SPKG สตาร์-แซม 1 กิโลกรัม", "ลังx18", 0, 5], ["SPKG0024", "SPKG วินซาซิน 100 กรัม", "ลังx80", 0, 55], ["SPKG0050", "SPKG มีทติ้ง 1 กิโลกรัม", "ลังx18", 0, 1], ["TTT00001", "TTT เมอริแกน 250 กรัม", "ลังx40", 0, 15], ["TTT00002", "TTT ล็อคอิน 1 กิโลกรัม", "ลังx18", 0, 14], ["TTT00009", "TTT ออริจิน 1 กิโลกรัม (กล่องเขียว)", "ลังx18", 0, 1], ["TTT00012", "TTT แอร์โซล 1 ลิตร", "ลังx12", 0, 3], ["TTT00027", "TTT โพลีแรม 1 กิโลกรัม", "ลังx20", 0, 1]]};
@@ -369,9 +379,12 @@ function pdfLib(){
   return pdfReady;
 }
 async function importFiles(files){
-  files=[...files].filter(f=>/pdf$/i.test(f.name)||f.type==="application/pdf");
-  if(!files.length)return;
-  toast("กำลังอ่าน "+files.length+" ไฟล์…");
+  const all=[...files];files=all.filter(f=>/pdf$/i.test(f.name)||f.type==="application/pdf");
+  if(!files.length){if(all.length)toast("รองรับเฉพาะไฟล์ PDF");return}
+  toast("กำลังอ่าน "+files.length+" ไฟล์…");$("dz").classList.add("busy");
+  try{await importInner(files)}finally{$("dz").classList.remove("busy")}
+}
+async function importInner(files){
   let lib;try{lib=await pdfLib()}catch(e){pdfReady=null;toast(e.message);return}
   const done=[],fail=[];let last=null;
   for(const f of files){
@@ -391,10 +404,12 @@ async function importFiles(files){
 }
 $("file").addEventListener("change",e=>{importFiles(e.target.files);e.target.value=""});
 let dc=0;
-addEventListener("dragenter",e=>{if([...e.dataTransfer.types].includes("Files")){dc++;$("drop").classList.add("on")}});
-addEventListener("dragleave",()=>{if(--dc<=0){dc=0;$("drop").classList.remove("on")}});
-addEventListener("dragover",e=>e.preventDefault());
-addEventListener("drop",e=>{e.preventDefault();dc=0;$("drop").classList.remove("on");importFiles(e.dataTransfer.files)});
+const endDrag=()=>{dc=0;document.body.classList.remove("dragging");$("drop").classList.remove("on");$("dz").classList.remove("over")};
+const isFiles=e=>e.dataTransfer&&[...e.dataTransfer.types].includes("Files");
+addEventListener("dragenter",e=>{if(!isFiles(e))return;dc++;document.body.classList.add("dragging")});
+addEventListener("dragleave",()=>{if(--dc<=0)endDrag()});
+addEventListener("dragover",e=>{if(!isFiles(e))return;e.preventDefault();e.dataTransfer.dropEffect="copy";const inDz=$("dz").contains(e.target);$("dz").classList.toggle("over",inDz);$("drop").classList.toggle("on",!inDz&&$("dz").getBoundingClientRect().bottom<0)});
+addEventListener("drop",e=>{if(!isFiles(e))return;e.preventDefault();endDrag();importFiles(e.dataTransfer.files)});
 render();
 initDb();
 }
